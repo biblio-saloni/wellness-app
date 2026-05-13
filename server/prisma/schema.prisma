@@ -1,0 +1,31 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  progress  Progress?
+  goalLogs  GoalLog[]
+}
+
+model Progress {
+  id      Int  @id @default(autoincrement())
+  level   Int  @default(1)
+  xp      Int  @default(0)
+  userId  Int  @unique
+  user    User @relation(fields: [userId], references: [id])
+}
+
+model GoalLog {
+  id          Int      @id @default(autoincrement())
+  completedAt DateTime @default(now())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+}
